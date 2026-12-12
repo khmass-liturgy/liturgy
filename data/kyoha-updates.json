@@ -28,6 +28,11 @@
   ],
   "bulletins": [
     {
+      "title": "대림 제3주일 / 자선 주일",
+      "date": "2026-12-13",
+      "url": "https://sd.uca.or.kr/pdfjs/web/viewer.php?file=/kyoha/upload/jubo/2026-1213-888.pdf"
+    },
+    {
       "title": "대림 제2주일 / 인권 주일",
       "date": "2026-12-06",
       "url": "https://sd.uca.or.kr/pdfjs/web/viewer.php?file=/kyoha/upload/jubo/2026-1206-887.pdf"
@@ -46,13 +51,8 @@
       "title": "연중 제33주일 / 세계 가난한 이의 날",
       "date": "2026-11-15",
       "url": "https://sd.uca.or.kr/pdfjs/web/viewer.php?file=/kyoha/upload/jubo/2026-1115-884.pdf"
-    },
-    {
-      "title": "연중 제32주일 / 평신도 주일",
-      "date": "2026-11-08",
-      "url": "https://sd.uca.or.kr/pdfjs/web/viewer.php?file=/kyoha/upload/jubo/2026-1108-883.pdf"
     }
   ],
-  "updatedAt": "2026-12-11T11:17:06.275Z",
+  "updatedAt": "2026-12-12T11:39:05.384Z",
   "source": "https://sd.uca.or.kr/kyoha/"
 }
