@@ -1,6 +1,11 @@
 {
   "notices": [
     {
+      "title": "WYD 의정부 교구대회 홈스테이 가정 2차 모집",
+      "date": "2026-12-13",
+      "url": "https://sd.uca.or.kr/kyoha/board_view.aspx?mnucd=20001877&board_seq=41683"
+    },
+    {
       "title": "2027년을 준비하는 예산안과 단체 명단, 회칙 제출",
       "date": "2026-11-06",
       "url": "https://sd.uca.or.kr/kyoha/board_view.aspx?mnucd=20001877&board_seq=40927"
@@ -19,11 +24,6 @@
       "title": "WYD 의정부 교구대회 홈스테이 가정 1차 모집",
       "date": "2026-07-25",
       "url": "https://sd.uca.or.kr/kyoha/board_view.aspx?mnucd=20001877&board_seq=38782"
-    },
-    {
-      "title": "가톨릭 PAY (하상앱) 실행에 대한 안내",
-      "date": "2026-06-27",
-      "url": "https://sd.uca.or.kr/kyoha/board_view.aspx?mnucd=20001877&board_seq=38239"
     }
   ],
   "bulletins": [
@@ -53,6 +53,6 @@
       "url": "https://sd.uca.or.kr/pdfjs/web/viewer.php?file=/kyoha/upload/jubo/2026-1115-884.pdf"
     }
   ],
-  "updatedAt": "2026-12-12T11:39:05.384Z",
+  "updatedAt": "2026-12-13T09:23:06.070Z",
   "source": "https://sd.uca.or.kr/kyoha/"
 }
