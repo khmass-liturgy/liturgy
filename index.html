@@ -1203,11 +1203,9 @@ function getDefaultSlots(dateStr) {
 }
 
 let timeSlots = ['10:00'];
-let members = [
-  '봉사자1','봉사자2','봉사자3','봉사자4','봉사자5','봉사자6','봉사자7','봉사자8',
-  '봉사자9','봉사자10','봉사자11','봉사자12','봉사자13','봉사자14','봉사자15','봉사자16',
-  '봉사자17','봉사자18','봉사자19','봉사자20','봉사자21'
-];
+// 봉사자 이름은 개인정보라 공개되는 이 코드에 적지 않는다.
+// 로그인하면 저장된 명단을 불러오고, 비어 있으면 회의록 앱의 출석부 명단으로 채운다(fillRosterIfEmpty).
+let members = [];
 
 // memberRoles[name] = 'haesul' | 'dok' | 'both'
 let memberRoles = {};
@@ -1831,10 +1829,12 @@ async function cloudLoad() {
       fbHideConflict();
       const t = rec.savedAt ? new Date(rec.savedAt).toLocaleString('ko-KR') : '';
       fbSetSync('✅ 동기화됨' + (t ? ' (' + t + ')' : ''), '#1a7a4a');
+      if (await fillRosterIfEmpty()) saveData();
     } else {
       // 클라우드가 비어 있으면 이 기기의 현재 데이터를 처음으로 올린다
       fbBaseline = null; fbCloudLoaded = true;
       fbSetSync('새 저장소 — 현재 내용을 클라우드에 올립니다', 'var(--gray)');
+      await fillRosterIfEmpty();
       await cloudSaveNow(true);
     }
     fbStartWatch();
@@ -2346,17 +2346,38 @@ function addMember() {
 }
 
 // ── 회의록 앱(단원관리) 명단 동기화 ──
-// 회의록 앱이 Firebase의 공개 노드(jeonrye/publicRoster)에 이름 목록을 게시함
-const MEETING_ROSTER_URL = 'https://khmass-jeonrye-default-rtdb.firebaseio.com/jeonrye/publicRoster.json';
+// 로그인한 계정으로 회의록 앱의 출석부 명단을 직접 읽는다.
+// (예전의 공개 주소 jeonrye/publicRoster 는 누구나 이름을 볼 수 있어 없앴다.)
+const MEETING_DATA_PATH = 'jeonrye/data';
+async function fetchMeetingRoster() {
+  if (!fbDB || !firebase.auth().currentUser) throw new Error('로그인한 뒤에 불러올 수 있습니다.');
+  try {
+    const [r, t] = await Promise.all([fbDB.ref(MEETING_DATA_PATH + '/roster').get(), fbDB.ref(MEETING_DATA_PATH + '/savedAt').get()]);
+    const names = [...new Set(Object.values(r.val() || {}).filter(n => typeof n === 'string').map(n => n.trim()).filter(Boolean))];
+    if (!names.length) throw new Error('회의록 앱의 출석부 명단이 비어 있습니다. 회의록 앱에서 단원을 먼저 추가해 주세요.');
+    return { names, updatedAt: t.val() };
+  } catch (e) {
+    throw e.code === 'PERMISSION_DENIED' ? new Error('권한 없음 — Firebase 보안 규칙에서 jeonrye/data 읽기를 허용해야 합니다.') : e;
+  }
+}
+// 처음 쓰는 기기·새 저장소처럼 명단이 비어 있을 때만 회의록 앱 명단으로 채운다 (역할은 모두 '양쪽'으로 시작)
+async function fillRosterIfEmpty() {
+  if (members.length) return false;
+  const st = document.getElementById('rosterSyncStatus');
+  try {
+    const { names } = await fetchMeetingRoster();
+    if (members.length) return false;
+    members = names;
+    renderMemberList();
+    st.textContent = `✅ 회의록 앱 명단 ${names.length}명을 불러왔습니다 · 역할(해설/독서)은 이름을 클릭해 지정하세요`;
+    return true;
+  } catch (e) { st.textContent = '❌ 명단을 불러오지 못했습니다: ' + e.message; return false; }
+}
 async function syncRosterFromMeeting() {
   const st = document.getElementById('rosterSyncStatus');
   st.textContent = '불러오는 중...';
   try {
-    const res = await fetch(MEETING_ROSTER_URL, { cache: 'no-store' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    const names = data && Array.isArray(data.names) ? data.names.filter(n => n && n.trim()) : null;
-    if (!names || !names.length) throw new Error('회의록 앱에서 게시된 명단이 없습니다. 회의록 앱에 로그인해 한 번 저장해 주세요.');
+    const data = await fetchMeetingRoster(), names = data.names;
     // 새 이름 추가
     let added = [];
     names.forEach(n => {
